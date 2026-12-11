@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1769d2">
+  <meta name="description" content="SEEKHO AUR KAMAO - Learn skills, practice projects and grow.">
+  <title>SEEKHO AUR KAMAO</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" data-page="home" aria-label="Home">
+      <span class="brand-mark">S</span>
+      <span><b>SEEKHO AUR KAMAO</b><small>सीखो • बनाओ • कमाओ</small></span>
+    </button>
+    <button id="installBtn" class="outline-btn hidden">Install App</button>
+  </header>
+
+  <main id="app" class="container">
+    <section id="homePage" class="page active">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">YOUR LEARNING JOURNEY STARTS HERE</span>
+          <h1>आज कुछ नया सीखो।<br><span>कल आगे बढ़ो।</span></h1>
+          <p>वीडियो, AI Teacher और Practical Projects के साथ अपनी नई Skill सीखना शुरू करें।</p>
+          <button class="primary-btn" data-page="courses">कोर्स देखना शुरू करें <span>→</span></button>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="art-circle">✦</div><div class="art-card"><span>AI</span><b>Learn smarter</b><small>Practice every day</small></div></div>
+      </div>
+
+      <div class="section-heading"><div><span class="eyebrow">EXPLORE</span><h2>आप क्या सीखना चाहते हैं?</h2></div></div>
+      <div class="quick-grid">
+        <button class="quick-card" data-page="courses"><span class="quick-icon blue">✧</span><b>AI Tools</b><small>ChatGPT और Gemini</small></button>
+        <button class="quick-card" data-page="video"><span class="quick-icon violet">▶</span><b>Video Learning</b><small>YouTube से सीखें</small></button>
+        <button class="quick-card" data-page="teacher"><span class="quick-icon teal">✦</span><b>AI Teacher</b><small>अपने सवाल पूछें</small></button>
+        <button class="quick-card" data-page="projects"><span class="quick-icon orange">▣</span><b>Projects</b><small>खुद बनाकर सीखें</small></button>
+      </div>
+
+      <div class="section-heading"><div><span class="eyebrow">START LEARNING</span><h2>लोकप्रिय कोर्स</h2></div><button class="text-btn" data-page="courses">सभी देखें →</button></div>
+      <div id="homeCourses" class="course-grid"></div>
+      <div class="tip-banner"><span class="tip-icon">💡</span><div><b>छोटी सलाह</b><p>रोज 20–30 मिनट सीखें और हर Lesson के बाद खुद Practice जरूर करें।</p></div></div>
+    </section>
+
+    <section id="coursesPage" class="page">
+      <div class="page-intro"><span class="eyebrow">LEARN NEW SKILLS</span><h1>सभी कोर्स</h1><p>अपनी गति से सीखें। शुरुआत Beginner Level से करें।</p></div>
+      <div class="filter-row"><input id="courseSearch" class="search-input" placeholder="कोर्स खोजें..." aria-label="कोर्स खोजें"><select id="levelFilter"><option value="all">सभी Level</option><option>Beginner</option><option>Intermediate</option></select></div>
+      <div id="allCourses" class="course-grid"></div>
+      <div id="courseDetail" class="detail-panel hidden"></div>
+    </section>
+
+    <section id="videoPage" class="page">
+      <div class="page-intro"><span class="eyebrow">WATCH & LEARN</span><h1>Video Learning</h1><p>YouTube का लिंक डालें और वीडियो से सीखें।</p></div>
+      <div class="panel">
+        <label for="youtubeUrl">YouTube Video Link</label>
+        <div class="input-action"><input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..." inputmode="url"><button id="loadVideo" class="primary-btn">चलाएं</button></div>
+        <small class="muted">केवल सार्वजनिक और Embed की अनुमति वाले वीडियो चलेंगे। कुछ वीडियो YouTube पर ही खुलेंगे।</small>
+      </div>
+      <div id="videoMessage" class="notice">उदाहरण के लिए अपने पसंदीदा Learning Video का URL डालें।</div>
+      <div id="videoFrameWrap" class="video-wrap hidden"><iframe id="youtubeFrame" title="YouTube Learning Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+      <a id="openYoutube" class="external-link hidden" target="_blank" rel="noopener">YouTube पर खोलें ↗</a>
+      <div class="panel">
+        <h3>वीडियो से सीखने का तरीका</h3>
+        <ol class="steps"><li>वीडियो ध्यान से देखें।</li><li>महत्वपूर्ण बातें Notes में लिखें।</li><li>AI Teacher से अपने सवाल पूछें।</li><li>सीखी हुई चीज का छोटा Project बनाएं।</li></ol>
+      </div>
+    </section>
+
+    <section id="teacherPage" class="page">
+      <div class="page-intro"><span class="eyebrow">YOUR PERSONAL STUDY BUDDY</span><h1>AI Teacher</h1><p>सरल हिंदी में पूछें। उदाहरण मांगें। Practice करें।</p></div>
+      <div class="teacher-card">
+        <div class="teacher-head"><div class="teacher-avatar">✦</div><div><b>Seekho AI Teacher</b><small><span class="online-dot"></span> Learning Demo Mode</small></div><button id="clearChat" class="icon-btn" title="Chat साफ करें">↺</button></div>
+        <div id="chatMessages" class="chat-messages"><div class="bubble assistant">नमस्ते! 👋 मैं आपका Learning Assistant हूं। आप ChatGPT, Gemini, AI Tools या किसी भी सीखने वाले विषय के बारे में सवाल पूछ सकते हैं।</div></div>
+        <div class="suggestions"><button class="chip" data-question="ChatGPT क्या है? आसान भाषा में समझाओ।">ChatGPT क्या है?</button><button class="chip" data-question="Gemini और ChatGPT में क्या अंतर है?">ChatGPT vs Gemini</button><button class="chip" data-question="मुझे AI सीखने के लिए एक छोटा Practice Task दो।">Practice Task दो</button></div>
+        <form id="chatForm" class="chat-form"><input id="chatInput" placeholder="अपना सवाल लिखें..." autocomplete="off" required><button class="send-btn" aria-label="भेजें">➤</button></form>
+        <p class="muted tiny">यह शुरुआती Demo Teacher है। महत्वपूर्ण या बदलती जानकारी को आधिकारिक स्रोत से जांचें।</p>
+      </div>
+    </section>
+
+    <section id="projectsPage" class="page">
+      <div class="page-intro"><span class="eyebrow">LEARN BY DOING</span><h1>Practical Projects</h1><p>सीखी हुई Skill को असली काम में बदलें।</p></div>
+      <div id="projectList" class="project-list"></div>
+      <div class="panel">
+        <h3>अपना Project Note जमा करें</h3>
+        <label for="projectSelect">Project चुनें</label><select id="projectSelect"></select>
+        <label for="projectWork">आपने क्या बनाया? उसका विवरण या लिंक लिखें</label>
+        <textarea id="projectWork" rows="4" placeholder="मैंने यह Project बनाया..."></textarea>
+        <button id="submitProject" class="primary-btn full">मेरी Practice Save करें</button>
+        <div id="projectFeedback" class="notice hidden"></div>
+      </div>
+      <div class="panel"><h3>मेरी Saved Practice</h3><div id="savedSubmissions" class="saved-list"></div></div>
+    </section>
+
+    <section id="adminPage" class="page">
+      <div class="page-intro"><span class="eyebrow">CONTENT CONTROL</span><h1>Admin Panel</h1><p>इस Demo में जोड़े गए बदलाव इसी Browser में Save होंगे।</p></div>
+      <div id="adminLocked" class="panel">
+        <h3>Admin Login</h3><p class="muted">Demo PIN: <b>2468</b></p>
+        <label for="adminPin">Admin PIN</label><input id="adminPin" type="password" inputmode="numeric" placeholder="PIN डालें">
+        <button id="adminLogin" class="primary-btn full">Login</button><p id="adminError" class="error-text"></p>
+      </div>
+      <div id="adminTools" class="hidden">
+        <div class="admin-top"><b>Welcome, Admin</b><button id="adminLogout" class="outline-btn">Logout</button></div>
+        <div class="stats-grid"><div class="stat"><b id="statCourses">0</b><small>Courses</small></div><div class="stat"><b id="statProjects">0</b><small>Projects</small></div><div class="stat"><b id="statLessons">0</b><small>Lessons</small></div></div>
+        <div class="panel">
+          <h3>नया Course जोड़ें</h3>
+          <form id="addCourseForm" class="stack-form">
+            <label>Course Name</label><input id="newCourseTitle" required placeholder="जैसे: Canva Design Basics">
+            <label>Short Description</label><textarea id="newCourseDesc" rows="2" required placeholder="इस कोर्स में क्या सीखेंगे?"></textarea>
+            <label>Level</label><select id="newCourseLevel"><option>Beginner</option><option>Intermediate</option></select>
+            <button class="primary-btn full">Course Save करें</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>नया Lesson जोड़ें</h3>
+          <form id="addLessonForm" class="stack-form">
+            <label>Course</label><select id="lessonCourse"></select>
+            <label>Lesson Title</label><input id="newLessonTitle" required placeholder="Lesson का नाम">
+            <label>YouTube URL (वैकल्पिक)</label><input id="newLessonUrl" placeholder="https://youtu.be/...">
+            <label>Notes</label><textarea id="newLessonNotes" rows="3" placeholder="Lesson के Notes"></textarea>
+            <button class="primary-btn full">Lesson Save करें</button>
+          </form>
+        </div>
+        <div class="panel"><h3>Course Management</h3><div id="adminCourseList"></div></div>
+        <div class="warning-box">सुरक्षा सूचना: यह केवल Local Demo Admin PIN है। इसे सार्वजनिक वेबसाइट पर सुरक्षित Admin Login न मानें। असली लॉन्च से पहले Firebase Authentication, server-side role checks और database rules लगाना अनिवार्य है।</div>
+      </div>
+    </section>
+
+    <section id="aboutPage" class="page">
+      <div class="page-intro"><span class="eyebrow">ABOUT US</span><h1>सीखो • बनाओ • कमाओ</h1><p>हर उम्र के लोगों के लिए आसान Digital Learning।</p></div>
+      <div class="panel"><h3>हमारा उद्देश्य</h3><p>लोगों को उपयोगी Digital Skills सीखने, Practice करने और अपने काम का Portfolio बनाने में मदद करना।</p><p class="muted">यह एक शुरुआती learning platform prototype है। नौकरी या कमाई की गारंटी नहीं देता।</p></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" data-page="home"><span>⌂</span><small>Home</small></button>
+    <button class="nav-item" data-page="courses"><span>▤</span><small>Courses</small></button>
+    <button class="nav-item" data-page="teacher"><span>✦</span><small>AI Teacher</small></button>
+    <button class="nav-item" data-page="projects"><span>▣</span><small>Projects</small></button>
+    <button class="nav-item" data-page="admin"><span>⚙</span><small>Admin</small></button>
+  </nav>
+  <script src="app.js"></script>
+</body>
+</html>
