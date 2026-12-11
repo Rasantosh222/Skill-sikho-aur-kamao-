@@ -11,12 +11,32 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div id="authGate" class="auth-gate">
+    <div class="auth-box">
+      <div class="brand-mark auth-mark">S</div>
+      <h1>SEEKHO AUR KAMAO</h1><p class="muted">सीखो • बनाओ • कमाओ</p>
+      <div class="auth-tabs"><button id="studentTab" class="auth-tab active">Student</button><button id="adminTab" class="auth-tab">Admin</button></div>
+      <form id="studentAuthForm" class="stack-form">
+        <h3 id="authHeading">Student Registration</h3>
+        <label>पूरा नाम</label><input id="studentName" required placeholder="अपना नाम लिखें">
+        <label>मोबाइल या Email</label><input id="studentEmail" required placeholder="Mobile number या Email">
+        <label>Password</label><input id="studentPassword" type="password" minlength="4" required placeholder="कम से कम 4 अक्षर">
+        <button id="studentSubmit" class="primary-btn full">Register करें</button>
+        <button type="button" id="toggleAuthMode" class="text-btn">पहले से Account है? Login करें</button>
+      </form>
+      <form id="adminAuthForm" class="stack-form hidden">
+        <h3>Admin Login</h3><label>Admin PIN</label><input id="gateAdminPin" type="password" inputmode="numeric" placeholder="Admin PIN">
+        <button class="primary-btn full">Admin Login</button><small class="muted">Demo PIN: 2468</small>
+      </form>
+      <p id="authError" class="error-text"></p>
+    </div>
+  </div>
   <header class="topbar">
     <button class="brand" data-page="home" aria-label="Home">
       <span class="brand-mark">S</span>
       <span><b>SEEKHO AUR KAMAO</b><small>सीखो • बनाओ • कमाओ</small></span>
     </button>
-    <button id="installBtn" class="outline-btn hidden">Install App</button>
+    <div class="top-actions"><button id="installBtn" class="outline-btn hidden">Install App</button><button id="logoutBtn" class="outline-btn hidden">Logout</button></div>
   </header>
 
   <main id="app" class="container">
@@ -52,19 +72,11 @@
     </section>
 
     <section id="videoPage" class="page">
-      <div class="page-intro"><span class="eyebrow">WATCH & LEARN</span><h1>Video Learning</h1><p>YouTube का लिंक डालें और वीडियो से सीखें।</p></div>
-      <div class="panel">
-        <label for="youtubeUrl">YouTube Video Link</label>
-        <div class="input-action"><input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..." inputmode="url"><button id="loadVideo" class="primary-btn">चलाएं</button></div>
-        <small class="muted">केवल सार्वजनिक और Embed की अनुमति वाले वीडियो चलेंगे। कुछ वीडियो YouTube पर ही खुलेंगे।</small>
-      </div>
-      <div id="videoMessage" class="notice">उदाहरण के लिए अपने पसंदीदा Learning Video का URL डालें।</div>
-      <div id="videoFrameWrap" class="video-wrap hidden"><iframe id="youtubeFrame" title="YouTube Learning Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
-      <a id="openYoutube" class="external-link hidden" target="_blank" rel="noopener">YouTube पर खोलें ↗</a>
-      <div class="panel">
-        <h3>वीडियो से सीखने का तरीका</h3>
-        <ol class="steps"><li>वीडियो ध्यान से देखें।</li><li>महत्वपूर्ण बातें Notes में लिखें।</li><li>AI Teacher से अपने सवाल पूछें।</li><li>सीखी हुई चीज का छोटा Project बनाएं।</li></ol>
-      </div>
+      <div class="page-intro"><span class="eyebrow">WATCH & LEARN</span><h1 id="activeLessonTitle">Course Video</h1><p id="activeLessonNotes">अपना Lesson देखें और सीखें।</p></div>
+      <div id="videoMessage" class="notice">Admin द्वारा जोड़ा गया Lesson Video यहां दिखाई देगा।</div>
+      <div id="videoFrameWrap" class="video-wrap hidden"><iframe id="youtubeFrame" title="Course Lesson Video" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+      <div id="videoControls" class="video-controls hidden"><button id="fullscreenBtn" class="primary-btn">⛶ Full Screen</button><button id="landscapeBtn" class="outline-btn">↻ Landscape</button><button id="portraitBtn" class="outline-btn">↕ Portrait</button></div>
+      <div class="panel"><h3>Lesson Notes</h3><p id="studentLessonNotes" class="muted">वीडियो देखते समय महत्वपूर्ण बातें नोट करें।</p></div>
     </section>
 
     <section id="teacherPage" class="page">
@@ -121,7 +133,18 @@
             <button class="primary-btn full">Lesson Save करें</button>
           </form>
         </div>
+        <div class="panel">
+          <h3>नया Practical Project जोड़ें</h3>
+          <form id="addProjectForm" class="stack-form">
+            <label>Project Name</label><input id="newProjectTitle" required placeholder="जैसे: AI से Resume बनाना">
+            <label>Skill Category</label><input id="newProjectSkill" required placeholder="जैसे: AI Tools">
+            <label>Description</label><textarea id="newProjectDesc" rows="2" required placeholder="Student को क्या बनाना है?"></textarea>
+            <label>Project Steps</label><textarea id="newProjectSteps" rows="3" required placeholder="Step 1... Step 2..."></textarea>
+            <button class="primary-btn full">Project Publish करें</button>
+          </form>
+        </div>
         <div class="panel"><h3>Course Management</h3><div id="adminCourseList"></div></div>
+        <div class="panel"><h3>Project Management</h3><div id="adminProjectList"></div></div>
         <div class="warning-box">सुरक्षा सूचना: यह केवल Local Demo Admin PIN है। इसे सार्वजनिक वेबसाइट पर सुरक्षित Admin Login न मानें। असली लॉन्च से पहले Firebase Authentication, server-side role checks और database rules लगाना अनिवार्य है।</div>
       </div>
     </section>

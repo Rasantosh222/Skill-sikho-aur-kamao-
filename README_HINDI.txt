@@ -1,53 +1,35 @@
-SEEKHO AUR KAMAO - Version 1 PWA
+SEEKHO AUR KAMAO - Version 2 PWA
 =================================
 
-शुरू कैसे करें (Android Mobile):
+V2 में शामिल:
+- Student Registration और Login (Local Demo)
+- Admin Login (Demo PIN 2468)
+- Admin-only Course, Lesson और Project creation UI
+- Admin lesson में YouTube URL जोड़ता है
+- Student को केवल embedded lesson player और notes दिखते हैं; URL input/link नहीं
+- Fullscreen, Landscape और Portrait orientation controls (browser/device support पर निर्भर)
+- Course search, project practice, AI Teacher demo
+- PWA install और offline shell cache
 
-महत्वपूर्ण:
-PWA और Service Worker को ठीक से चलाने के लिए वेबसाइट HTTPS पर होस्ट करनी होगी।
-ZIP को सीधे File Manager में खोलकर index.html चलाने से कुछ फीचर चलेंगे, लेकिन Install/PWA और offline cache ठीक से काम नहीं करेंगे।
+अपडेट करने का तरीका:
+1. इस ZIP को Extract करें।
+2. GitHub Repository में पुरानी files replace करें और सभी files root में upload करें।
+3. Commit changes करें।
+4. Netlify auto-deploy पूरा होने दें।
+5. Chrome में website खोलकर hard refresh करें; जरूरत हो तो site data/cache clear करके फिर खोलें।
 
-सबसे आसान तरीका:
-1. ZIP को Extract करें।
-2. GitHub पर नया Public या Private Repository बनाएं।
-3. इस Folder की सभी files repository के root में upload करें।
-4. Netlify पर account बनाएं और "Add new site / Import an existing project" चुनें।
-5. GitHub repository connect करें। Build command खाली रखें और Publish directory में "." लिखें।
-6. Deploy होने के बाद Netlify का HTTPS link Chrome में खोलें।
-7. Chrome के menu में "Install app" या "Add to Home screen" चुनें।
+Admin Demo PIN: 2468
 
-बिना GitHub वाला विकल्प:
-Netlify Drop उपलब्ध हो तो extracted folder upload कर सकते हैं:
-https://app.netlify.com/drop
+बहुत जरूरी सीमाएं (Production से पहले):
+1. यह V2 अभी Local Demo है। Student accounts, added courses, lessons, projects और practice browser के localStorage में save होते हैं। अलग-अलग मोबाइलों पर data share नहीं होगा।
+2. Demo PIN और localStorage authentication सुरक्षित नहीं हैं। Public launch से पहले Firebase Authentication + Firestore/secure database + server-side admin role/security rules जरूरी हैं। Admin role केवल server-side verified होना चाहिए।
+3. वास्तविक password storage के लिए इस demo को इस्तेमाल न करें। इसे केवल testing के लिए रखें।
+4. YouTube player पर YouTube का logo/attribution या कुछ controls दिख सकते हैं; YouTube embed में इन्हें पूरी तरह हटाना संभव/अनुमत नहीं है। कुछ वीडियो owner embedding बंद कर सकते हैं।
+5. Fullscreen/Orientation lock कुछ Android browsers में ही काम कर सकता है। Orientation lock न चले तो fullscreen करके फोन घुमाएं।
+6. AI Teacher अभी Demo replies देता है, live Gemini API नहीं। API key frontend में न डालें।
 
-ऐप के फीचर:
-- Home dashboard
-- Courses और course lessons
-- YouTube URL player (जहां embedding allowed हो)
-- AI Teacher Demo Mode (सीमित तैयार जवाब; अभी वास्तविक Gemini AI नहीं)
-- Practical Projects और local practice save
-- Admin Demo Panel (PIN 2468)
-- PWA manifest और service worker
-
-Admin Demo:
-Admin tab > PIN 2468
-Admin द्वारा जोड़े गए courses/lessons सिर्फ उसी browser के localStorage में save होते हैं।
-यह shared online admin system नहीं है।
-
-महत्वपूर्ण सुरक्षा:
-- Demo PIN 2468 असुरक्षित है; इसे public production admin login न बनाएं।
-- कोई Gemini API key frontend files में न डालें।
-- Real AI के लिए secure backend / serverless function और server-side API key secret बनाएं।
-- Multi-user data के लिए Firebase Authentication, Firestore Security Rules और admin role checks लगाएं।
-- Payment processing केवल trusted payment gateway के server-verified webhook से करें।
-- YouTube video embed availability creator settings पर निर्भर करती है।
-- यह prototype नौकरी, प्रमाणपत्र की सरकारी मान्यता या कमाई की गारंटी नहीं देता।
-
-Files:
-index.html              Main app screen
-styles.css              Blue + White design
-app.js                  App interactions and demo data
-manifest.webmanifest    PWA configuration
-sw.js                   Offline cache
-icon.svg                App icon
-README_HINDI.txt        Setup guide
+Deployment settings:
+Base directory: blank
+Build command: blank
+Publish directory: .
+Functions directory: default

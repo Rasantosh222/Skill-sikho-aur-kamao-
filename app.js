@@ -48,7 +48,7 @@ function openCourse(id){
  const detail=$("courseDetail");detail.classList.remove("hidden");
  detail.innerHTML=`<div class="section-heading"><div><span class="eyebrow">COURSE DETAILS</span><h2>${escapeHtml(currentCourse.title)}</h2></div><button class="text-btn" id="closeDetail">बंद करें ✕</button></div><p class="muted">${escapeHtml(currentCourse.desc)}</p><span class="tag">${escapeHtml(currentCourse.level)}</span><h3>Lessons</h3>${(currentCourse.lessons||[]).map((l,i)=>`<div class="admin-course"><span><b>${i+1}. ${escapeHtml(l.title)}</b><br><small>${escapeHtml((l.notes||"").slice(0,90))}</small></span><button data-lesson="${i}">पढ़ें</button></div>`).join("")||"<p>Lessons जल्द जोड़े जाएंगे।</p>"}`;
  $("closeDetail").onclick=()=>detail.classList.add("hidden");
- detail.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>{const l=currentCourse.lessons[Number(b.dataset.lesson)];if(l.url){$("youtubeUrl").value=l.url;loadYoutube(l.url);}showPage("video");$("videoMessage").textContent=l.title+" — "+l.notes;});
+ detail.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>{const l=currentCourse.lessons[Number(b.dataset.lesson)];showPage("video");loadYoutube(l.url,l.title,l.notes);});
  detail.scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("courseSearch").addEventListener("input",renderCourses);$("levelFilter").addEventListener("change",renderCourses);
@@ -56,18 +56,27 @@ $("courseSearch").addEventListener("input",renderCourses);$("levelFilter").addEv
 function extractVideoId(raw){
  try{const u=new URL(raw);if(u.hostname==="youtu.be")return u.pathname.slice(1).split("/")[0];if(u.hostname.includes("youtube.com")){if(u.pathname==="/watch")return u.searchParams.get("v");const m=u.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/);return m?m[2]:null;}}catch{}return null;
 }
-function loadYoutube(raw){
- const id=extractVideoId(raw.trim());if(!id||! /^[a-zA-Z0-9_-]{11}$/.test(id)){$("videoMessage").textContent="यह YouTube URL सही नहीं लग रहा। कृपया पूरा वीडियो लिंक डालें।";$("videoFrameWrap").classList.add("hidden");$("openYoutube").classList.add("hidden");return;}
- $("youtubeFrame").src="https://www.youtube-nocookie.com/embed/"+id;
- $("videoFrameWrap").classList.remove("hidden");$("openYoutube").href="https://www.youtube.com/watch?v="+id;$("openYoutube").classList.remove("hidden");$("videoMessage").textContent="वीडियो लोड करने की कोशिश की जा रही है। अगर Embed बंद है तो YouTube पर खोलें।";
+function loadYoutube(raw, title="Course Video", notes=""){
+ const id=extractVideoId(raw||"");
+ if(!id||! /^[a-zA-Z0-9_-]{11}$/.test(id)){$("videoMessage").textContent="इस Lesson का वीडियो लिंक सही नहीं है या उपलब्ध नहीं है।";$("videoFrameWrap").classList.add("hidden");$("videoControls").classList.add("hidden");return;}
+ $("youtubeFrame").src="https://www.youtube-nocookie.com/embed/"+id+"?rel=0&modestbranding=1&playsinline=1";
+ $("activeLessonTitle").textContent=title;$("activeLessonNotes").textContent="Video Lesson";$("studentLessonNotes").textContent=notes||"वीडियो देखते समय महत्वपूर्ण बातें नोट करें।";
+ $("videoFrameWrap").classList.remove("hidden");$("videoControls").classList.remove("hidden");$("videoMessage").classList.add("hidden");
 }
-$("loadVideo").addEventListener("click",()=>loadYoutube($("youtubeUrl").value));
-$("youtubeUrl").addEventListener("keydown",e=>{if(e.key==="Enter")loadYoutube(e.target.value);});
+async function setVideoOrientation(mode){
+ try{if(!document.fullscreenElement)await $("videoFrameWrap").requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock(mode);}
+ catch(e){alert("इस मोबाइल/ब्राउज़र में Orientation Lock उपलब्ध नहीं है। Full Screen करके फोन को घुमाएं।");}
+}
+$("fullscreenBtn").addEventListener("click",async()=>{try{await $("videoFrameWrap").requestFullscreen();}catch(e){alert("Fullscreen इस Browser में उपलब्ध नहीं है।");}});
+$("landscapeBtn").addEventListener("click",()=>setVideoOrientation("landscape"));
+$("portraitBtn").addEventListener("click",()=>setVideoOrientation("portrait"));
 
 function renderProjects(){
  $("projectList").innerHTML=projects.map(p=>`<article class="project-card"><div class="project-icon">${p.icon||"▣"}</div><small>${escapeHtml(p.skill)}</small><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.desc)}</p><details><summary class="text-btn">Project Steps देखें</summary><p>${escapeHtml(p.steps)}</p></details></article>`).join("");
  $("projectSelect").innerHTML=projects.map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`).join("");
  $("savedSubmissions").innerHTML=submissions.length?submissions.slice().reverse().map(s=>`<div class="saved-item"><b>${escapeHtml(s.title)}</b><br>${escapeHtml(s.work)}<br><small class="muted">${escapeHtml(s.date)}</small></div>`).join(""):"<p class='muted'>अभी कोई Practice Save नहीं की गई।</p>";
+ if($("adminProjectList"))$("adminProjectList").innerHTML=projects.map(p=>`<div class="admin-course"><span><b>${escapeHtml(p.title)}</b><br><small>${escapeHtml(p.skill)}</small></span><button data-delete-project="${escapeHtml(p.id)}">Delete</button></div>`).join("");
+ document.querySelectorAll("[data-delete-project]").forEach(b=>b.onclick=()=>{if(confirm("क्या यह Project हटाना है?")){projects=projects.filter(p=>p.id!==b.dataset.deleteProject);save();renderProjects();}});
 }
 $("submitProject").addEventListener("click",()=>{
  const p=projects.find(x=>x.id===$("projectSelect").value),work=$("projectWork").value.trim();if(!p||!work){$("projectFeedback").textContent="कृपया Project चुनें और अपना काम लिखें।";$("projectFeedback").classList.remove("hidden");return;}
@@ -105,7 +114,23 @@ $("adminLogout").addEventListener("click",()=>{$("adminTools").classList.add("hi
 $("addCourseForm").addEventListener("submit",e=>{e.preventDefault();const title=$("newCourseTitle").value.trim();courses.push({id:"c-"+Date.now(),title,desc:$("newCourseDesc").value.trim(),level:$("newCourseLevel").value,lessons:[]});save();e.target.reset();refreshAdmin();renderCourses();alert("Course इस Browser में Save हो गया।");});
 $("addLessonForm").addEventListener("submit",e=>{e.preventDefault();const c=courses.find(x=>x.id===$("lessonCourse").value);if(!c)return;const url=$("newLessonUrl").value.trim();if(url&&!extractVideoId(url)){alert("YouTube URL सही नहीं है।");return;}c.lessons.push({title:$("newLessonTitle").value.trim(),url,notes:$("newLessonNotes").value.trim()});save();e.target.reset();refreshAdmin();renderCourses();alert("Lesson Save हो गया।");});
 
+
+$("addProjectForm").addEventListener("submit",e=>{e.preventDefault();projects.push({id:"p-"+Date.now(),title:$("newProjectTitle").value.trim(),skill:$("newProjectSkill").value.trim(),desc:$("newProjectDesc").value.trim(),steps:$("newProjectSteps").value.trim(),icon:"🧩"});save();e.target.reset();renderProjects();refreshAdmin();alert("Project Publish हो गया।");});
+
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("installBtn").classList.remove("hidden");});
 $("installBtn").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installBtn").classList.add("hidden");});
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));}
+// Local demo authentication: for testing only; production must use secure server authentication.
+let activeUser=read("sak_active_user",null), accounts=read("sak_accounts",[]), authMode="register", authRole="student";
+function showAuth(){$("authGate").classList.remove("hidden");$("app").classList.add("hidden");document.querySelector(".topbar").classList.add("hidden");document.querySelector(".bottom-nav").classList.add("hidden");$("logoutBtn").classList.add("hidden");}
+function enterApp(user){activeUser=user;localStorage.setItem("sak_active_user",JSON.stringify(user));$("authGate").classList.add("hidden");$("app").classList.remove("hidden");document.querySelector(".topbar").classList.remove("hidden");document.querySelector(".bottom-nav").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");document.querySelectorAll('[data-page="admin"]').forEach(b=>b.classList.toggle("hidden",user.role!=="admin"));if(user.role==="admin"){$("adminLocked").classList.add("hidden");$("adminTools").classList.remove("hidden");refreshAdmin();showPage("admin");}else showPage("home");}
+function setAuthRole(role){authRole=role;$("studentAuthForm").classList.toggle("hidden",role!=="student");$("adminAuthForm").classList.toggle("hidden",role!=="admin");$("studentTab").classList.toggle("active",role==="student");$("adminTab").classList.toggle("active",role==="admin");$("authError").textContent="";}
+$("studentTab").onclick=()=>setAuthRole("student");$("adminTab").onclick=()=>setAuthRole("admin");
+$("toggleAuthMode").onclick=()=>{authMode=authMode==="register"?"login":"register";$("authHeading").textContent=authMode==="register"?"Student Registration":"Student Login";$("studentName").classList.toggle("hidden",authMode==="login");$("studentName").required=authMode==="register";$("studentSubmit").textContent=authMode==="register"?"Register करें":"Login करें";$("toggleAuthMode").textContent=authMode==="register"?"पहले से Account है? Login करें":"नया Account बनाएं";};
+$("studentAuthForm").addEventListener("submit",e=>{e.preventDefault();const email=$("studentEmail").value.trim().toLowerCase(),pass=$("studentPassword").value,name=$("studentName").value.trim();if(authMode==="register"){if(accounts.some(x=>x.email===email)){$("authError").textContent="इस Mobile/Email से Account पहले से है। Login करें।";return;}const user={name,email,password:pass,role:"student"};accounts.push(user);localStorage.setItem("sak_accounts",JSON.stringify(accounts));enterApp({name,email,role:"student"});}else{const user=accounts.find(x=>x.email===email&&x.password===pass);if(!user){$("authError").textContent="Mobile/Email या Password गलत है।";return;}enterApp({name:user.name,email:user.email,role:"student"});}});
+$("adminAuthForm").addEventListener("submit",e=>{e.preventDefault();if($("gateAdminPin").value==="2468"){enterApp({name:"Admin",email:"admin",role:"admin"});}else $("authError").textContent="गलत Admin PIN।";});
+// Admin can also sign out by clearing local demo session.
+const oldLogout=$("adminLogout").onclick;$("adminLogout").onclick=()=>{if(oldLogout)oldLogout();activeUser=null;localStorage.removeItem("sak_active_user");showAuth();setAuthRole("student");};
+$("logoutBtn").onclick=()=>{activeUser=null;localStorage.removeItem("sak_active_user");showAuth();setAuthRole("student");};
 renderCourses();renderProjects();renderChatHistory();
+if(activeUser)enterApp(activeUser);else showAuth();
