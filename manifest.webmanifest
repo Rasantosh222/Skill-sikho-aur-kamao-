@@ -1,0 +1,13 @@
+{
+  "name": "SEEKHO AUR KAMAO",
+  "short_name": "SeekhoKamao",
+  "description": "सीखो, बनाओ और कमाओ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f9fd",
+  "theme_color": "#1769d2",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
